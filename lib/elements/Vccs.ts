@@ -14,6 +14,7 @@ export class Vccs extends ElementCard {
   static spiceTokenKeys = ["G"]
   readonly type = "vccs" as const
   transconductance: SpiceValue
+  multiplier?: SpiceValue
 
   constructor(
     init: SpiceNodeInit & {
@@ -21,10 +22,13 @@ export class Vccs extends ElementCard {
       output: [NodeRefInput, NodeRefInput]
       control: [NodeRefInput, NodeRefInput]
       transconductance: SpiceValueInput
+      multiplier?: SpiceValueInput
     },
   ) {
     super({ ...init, nodes: [...init.output, ...init.control] })
     this.transconductance = normalizeValue(init.transconductance)
+    if (init.multiplier !== undefined)
+      this.multiplier = normalizeValue(init.multiplier)
   }
 
   static fromSpiceTokens(card: SpiceLogicalCard): Vccs {
@@ -37,6 +41,7 @@ export class Vccs extends ElementCard {
       output: [tokens.arg(0) ?? "", tokens.arg(1) ?? ""],
       control: [tokens.arg(2) ?? "", tokens.arg(3) ?? ""],
       transconductance: tokens.arg(4) ?? "",
+      multiplier: tokens.paramAfter(5, "m"),
       originalSource: tokens.originalSource,
     })
   }
@@ -47,6 +52,9 @@ export class Vccs extends ElementCard {
         this.name,
         ...this.nodes.map((node) => node.getString()),
         this.transconductance.getString(),
+        ...(this.multiplier === undefined
+          ? []
+          : [`m=${this.multiplier.getString()}`]),
       ],
       options,
     )

@@ -14,6 +14,7 @@ export class Cccs extends ElementCard {
   readonly type = "cccs" as const
   source: string
   gain: SpiceValue
+  multiplier?: SpiceValue
 
   constructor(
     init: SpiceNodeInit & {
@@ -21,11 +22,14 @@ export class Cccs extends ElementCard {
       output: [NodeRefInput, NodeRefInput]
       source: string
       gain: SpiceValueInput
+      multiplier?: SpiceValueInput
     },
   ) {
     super({ ...init, nodes: init.output })
     this.source = init.source
     this.gain = normalizeValue(init.gain)
+    if (init.multiplier !== undefined)
+      this.multiplier = normalizeValue(init.multiplier)
   }
 
   static fromSpiceTokens(card: SpiceLogicalCard): Cccs {
@@ -35,6 +39,7 @@ export class Cccs extends ElementCard {
       output: [tokens.arg(0) ?? "", tokens.arg(1) ?? ""],
       source: tokens.arg(2) ?? "",
       gain: tokens.arg(3) ?? "",
+      multiplier: tokens.paramAfter(4, "m"),
       originalSource: tokens.originalSource,
     })
   }
@@ -46,6 +51,9 @@ export class Cccs extends ElementCard {
         ...this.nodes.map((node) => node.getString()),
         this.source,
         this.gain.getString(),
+        ...(this.multiplier === undefined
+          ? []
+          : [`m=${this.multiplier.getString()}`]),
       ],
       options,
     )
