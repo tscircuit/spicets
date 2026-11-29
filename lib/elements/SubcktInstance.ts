@@ -23,10 +23,33 @@ export class SubcktInstance extends ElementCard {
 
   static fromSpiceTokens(card: SpiceLogicalCard): SubcktInstance {
     const tokens = SpiceTokenCard.from(card)
+    const allArgs = tokens.args()
+    let positionalArgs = allArgs
+    let entries: Array<[string, string]> | undefined
+    if (tokens.hasKeyword("params:")) {
+      positionalArgs = tokens.argsBeforeKeyword("params:")
+      entries = tokens.paramsAfterKeyword("params:")
+    } else {
+      for (let index = 0; index < allArgs.length; index += 1) {
+        const nextToken = tokens.tokens[index + 2]
+        if (
+          nextToken?.type === "operator" &&
+          nextToken.raw === "=" &&
+          tokens.tokens[index + 3] !== undefined
+        ) {
+          const splitIndex =
+            index > 0 && tokens.tokens[index]?.raw === "(" ? index - 1 : index
+          positionalArgs = allArgs.slice(0, splitIndex)
+          entries = tokens.paramsAfter(splitIndex)
+          break
+        }
+      }
+    }
     return new SubcktInstance({
       name: tokens.head(),
-      nodes: tokens.argsUntilLast(),
-      subckt: tokens.lastArg() ?? "",
+      nodes: positionalArgs.slice(0, -1),
+      subckt: positionalArgs.at(-1) ?? "",
+      params: entries,
       originalSource: tokens.originalSource,
     })
   }
