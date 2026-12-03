@@ -32,8 +32,16 @@ export abstract class ElementCard extends SpiceCard {
   }
 
   renameNode(from: string, to: string): void {
+    if (from === to) return
+    let renamed = false
     for (const node of this.nodes) {
-      if (node.name === from) node.name = to
+      if (node.name === from) {
+        node.name = to
+        renamed = true
+      }
+    }
+    if (renamed) {
+      this.originalSource = undefined
     }
   }
 
