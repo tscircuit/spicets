@@ -21,7 +21,9 @@ export class Model extends DotCommand {
     super(init)
     this.name = init.name
     this.modelType = init.type
-    this.params = new ParamList(init.params)
+    this.params = new ParamList(init.params, () => {
+      this.originalSource = undefined
+    })
   }
 
   static fromSpiceTokens(card: SpiceLogicalCard): Model {

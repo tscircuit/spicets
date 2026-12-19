@@ -3,7 +3,15 @@ import type { SpiceLogicalCard } from "../tokens"
 import { SpiceTokenCard } from "../tokens/fromTokens"
 
 export class RawCard extends SpiceCard {
-  static spiceTokenKeys = ["raw", "error", "number", "operator", "punctuation"]
+  static spiceTokenKeys = [
+    "raw",
+    "error",
+    "number",
+    "operator",
+    "punctuation",
+    "string",
+    "__default__",
+  ]
   readonly type = "raw_card" as const
   readonly cardKind = "raw" as const
   source: string

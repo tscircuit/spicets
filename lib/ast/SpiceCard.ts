@@ -18,7 +18,7 @@ export abstract class SpiceCard extends SpiceNode {
     this.originalSource = init.originalSource
   }
 
-  static classes: Record<string, SpiceCardConstructor> = {}
+  static classes: Record<string, SpiceCardConstructor> = Object.create(null)
 
   static register(newClass: SpiceCardConstructor): void {
     if (!newClass.spiceTokenKeys || newClass.spiceTokenKeys.length === 0) {
@@ -43,9 +43,11 @@ export abstract class SpiceCard extends SpiceNode {
               : first.type
     const ClassDef =
       SpiceCard.classes[key.toLowerCase()] ??
-      (first?.type === "identifier"
-        ? SpiceCard.classes.__unknown_element__
-        : undefined) ??
+      (first?.type === "directive"
+        ? SpiceCard.classes.__unknown_directive__
+        : first?.type === "identifier"
+          ? SpiceCard.classes.__unknown_element__
+          : undefined) ??
       SpiceCard.classes[defaultToken]
     if (ClassDef === undefined) {
       throw new Error(`No SPICE card class registered for "${key}"`)

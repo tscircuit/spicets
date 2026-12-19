@@ -7,7 +7,7 @@ import type { SpiceLogicalCard } from "../tokens"
 import { SpiceTokenCard } from "../tokens/fromTokens"
 
 export class UnknownDotCommand extends DotCommand {
-  static spiceTokenKeys = ["__default__"]
+  static spiceTokenKeys = ["__unknown_directive__"]
   readonly type = "unknown_dot_command" as const
   command: string
   args: string[]

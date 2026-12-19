@@ -5,8 +5,10 @@ import type { ParamsInput, SpiceValueInput } from "./types"
 
 export class ParamList {
   private values: Array<[string, SpiceValue]>
+  private readonly onChange?: () => void
 
-  constructor(input: ParamsInput = []) {
+  constructor(input: ParamsInput = [], onChange?: () => void) {
+    this.onChange = onChange
     if (input instanceof ParamList) {
       this.values = input.entries()
     } else if (Array.isArray(input)) {
@@ -32,6 +34,7 @@ export class ParamList {
     const entry: [string, SpiceValue] = [name, normalizeValue(value)]
     if (index === -1) this.values.push(entry)
     else this.values[index] = entry
+    this.onChange?.()
   }
 
   delete(name: string): boolean {
@@ -40,6 +43,7 @@ export class ParamList {
     )
     if (index === -1) return false
     this.values.splice(index, 1)
+    this.onChange?.()
     return true
   }
 
