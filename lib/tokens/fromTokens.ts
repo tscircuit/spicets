@@ -72,6 +72,41 @@ export class SpiceTokenCard {
     return tokenText(this.tokens[index + 1])
   }
 
+  // A positional value can span several tokens, including nested braces.
+  valueArg(index: number): string | undefined {
+    const first = this.tokens[index + 1]
+    if (!first) return undefined
+    if (first.type === "string") return first.raw
+    if (!first.raw.startsWith("{")) return this.arg(index)
+
+    let depth = 0
+    for (const token of this.tokens.slice(index + 1)) {
+      if (token.type === "comment") break
+      if (token.type === "string") continue
+      for (const char of token.raw) {
+        if (char === "{") depth++
+        if (char === "}") depth--
+      }
+      if (depth === 0) return this.sourceSpan(first, token)
+    }
+    return this.arg(index)
+  }
+
+  private sourceSpan(first: SpiceToken, last: SpiceToken): string {
+    return this.card.tokens
+      .filter(
+        (token) =>
+          token.range.start.offset >= first.range.start.offset &&
+          token.range.end.offset <= last.range.end.offset,
+      )
+      .map((token) =>
+        token.type === "newline" || token.type === "continuation"
+          ? " "
+          : token.raw,
+      )
+      .join("")
+  }
+
   args(): string[] {
     return this.tokens.slice(1).map((token) => tokenText(token) ?? token.raw)
   }
@@ -240,20 +275,7 @@ export class SpiceTokenCard {
           end += 1
         }
         if (name !== undefined && end > index + 2) {
-          const startOffset = valueToken.range.start.offset
-          const endOffset = this.tokens[end - 1]!.range.end.offset
-          const value = this.card.tokens
-            .filter(
-              (token) =>
-                token.range.start.offset >= startOffset &&
-                token.range.end.offset <= endOffset,
-            )
-            .map((token) =>
-              token.type === "newline" || token.type === "continuation"
-                ? " "
-                : token.raw,
-            )
-            .join("")
+          const value = this.sourceSpan(valueToken, this.tokens[end - 1]!)
           entries.push([name, value])
         }
         index = end

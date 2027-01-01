@@ -34,7 +34,7 @@ export class Cccs extends ElementCard {
       name: tokens.head(),
       output: [tokens.arg(0) ?? "", tokens.arg(1) ?? ""],
       source: tokens.arg(2) ?? "",
-      gain: tokens.arg(3) ?? "",
+      gain: tokens.valueArg(3) ?? "",
       originalSource: tokens.originalSource,
     })
   }
