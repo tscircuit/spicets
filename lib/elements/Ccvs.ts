@@ -34,7 +34,7 @@ export class Ccvs extends ElementCard {
       name: tokens.head(),
       output: [tokens.arg(0) ?? "", tokens.arg(1) ?? ""],
       source: tokens.arg(2) ?? "",
-      transresistance: tokens.arg(3) ?? "",
+      transresistance: tokens.valueArg(3) ?? "",
       originalSource: tokens.originalSource,
     })
   }

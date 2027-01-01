@@ -36,7 +36,7 @@ export class Vccs extends ElementCard {
       name: tokens.head(),
       output: [tokens.arg(0) ?? "", tokens.arg(1) ?? ""],
       control: [tokens.arg(2) ?? "", tokens.arg(3) ?? ""],
-      transconductance: tokens.arg(4) ?? "",
+      transconductance: tokens.valueArg(4) ?? "",
       originalSource: tokens.originalSource,
     })
   }

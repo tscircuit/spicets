@@ -36,7 +36,7 @@ export class Vcvs extends ElementCard {
       name: tokens.head(),
       output: [tokens.arg(0) ?? "", tokens.arg(1) ?? ""],
       control: [tokens.arg(2) ?? "", tokens.arg(3) ?? ""],
-      gain: tokens.arg(4) ?? "",
+      gain: tokens.valueArg(4) ?? "",
       originalSource: tokens.originalSource,
     })
   }
